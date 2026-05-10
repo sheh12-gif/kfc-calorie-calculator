@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KFC Calorie Checker & Comparer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for smooth animations and scrollbars */
+        .pop-in { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .winner-glow { animation: winnerGlow 2s infinite alternate; }
+        @keyframes winnerGlow {
+            from { box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); border-color: #4ade80; }
+            to { box-shadow: 0 0 25px rgba(34, 197, 94, 0.6); border-color: #22c55e; }
+        }
+        
+        /* Custom Scrollbar for the dropdown */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-yellow-50 via-red-50 to-orange-100 min-h-screen font-sans antialiased text-gray-800 p-0 md:p-4 lg:p-8">
+
+    <!-- Main App Container -->
+    <main class="max-w-5xl mx-auto bg-white/90 backdrop-blur-md min-h-screen md:min-h-0 md:rounded-[2.5rem] shadow-2xl relative overflow-visible flex flex-col border border-white/50">
+        
+        <!-- Colorful Header -->
+        <header class="bg-gradient-to-b from-[#E4002B] to-[#C40020] text-white pt-10 pb-12 px-6 text-center shadow-lg relative md:rounded-t-[2.5rem] overflow-hidden">
+            <!-- Decorative background circles -->
+            <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                <div class="absolute -top-10 -left-10 w-40 h-40 bg-white opacity-10 rounded-full"></div>
+                <div class="absolute top-20 -right-20 w-64 h-64 bg-white opacity-5 rounded-full"></div>
+            </div>
+
+            <!-- New Custom Colorful Logo Placeholder (Fried Chicken Bucket) -->
+            <div class="relative w-20 h-20 mx-auto mb-4 drop-shadow-xl">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                    <!-- Chicken Pieces -->
+                    <circle cx="50" cy="35" r="18" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+                    <circle cx="30" cy="45" r="14" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+                    <circle cx="70" cy="45" r="14" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+                    <!-- Bucket Background -->
+                    <path d="M 20 40 L 80 40 L 70 90 L 30 90 Z" fill="#ffffff" stroke="#991B1B" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Bucket Red Stripes -->
+                    <path d="M 35 40 L 40 90 M 50 40 L 50 90 M 65 40 L 60 90" stroke="#E4002B" stroke-width="8" stroke-linecap="round"/>
+                    <!-- Bucket Rim -->
+                    <rect x="15" y="38" width="70" height="8" rx="4" fill="#ffffff" stroke="#991B1B" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <h1 class="text-3xl md:text-4xl font-black italic tracking-tighter uppercase drop-shadow-md">Calorie Clash</h1>
+            <p class="text-red-100 mt-2 text-sm md:text-base font-medium">Search and compare nutritional info for your favorites</p>
+        </header>
+
+        <!-- Main Content Grid (Comparison Layout) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 p-6 relative z-20">
+            
+            <!-- VS Badge (Desktop Center) -->
+            <div class="hidden md:flex absolute top-10 left-1/2 transform -translate-x-1/2 z-50 w-12 h-12 bg-[#FFC72C] text-[#E4002B] rounded-full items-center justify-center font-black text-xl shadow-lg border-4 border-white">
+                VS
+            </div>
+
+            <!-- SLOT 1 -->
+            <section class="flex flex-col relative z-30">
+                <!-- Search Box 1 -->
+                <div class="relative">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 ml-1">Item 1</label>
+                    <input type="text" id="searchInput1" data-slot="1" class="search-input w-full px-5 py-4 bg-gray-50 border-2 border-gray-200 rounded-2xl text-lg focus:outline-none focus:border-[#E4002B] focus:bg-white transition-all placeholder-gray-400 font-medium shadow-inner" placeholder="Search first item..." autocomplete="off">
+                    <svg class="w-6 h-6 text-[#E4002B] absolute right-4 top-10 transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <!-- Autocomplete Dropdown 1 -->
+                <ul id="searchResults1" class="hidden absolute top-[88px] left-0 right-0 bg-white border-2 border-[#E4002B] rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50 divide-y divide-gray-100"></ul>
+            </section>
+
+            <!-- SLOT 2 -->
+            <section class="flex flex-col relative z-20 mt-4 md:mt-0">
+                <!-- Search Box 2 -->
+                <div class="relative">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 ml-1">Item 2</label>
+                    <input type="text" id="searchInput2" data-slot="2" class="search-input w-full px-5 py-4 bg-gray-50 border-2 border-gray-200 rounded-2xl text-lg focus:outline-none focus:border-[#E4002B] focus:bg-white transition-all placeholder-gray-400 font-medium shadow-inner" placeholder="Search second item..." autocomplete="off">
+                    <svg class="w-6 h-6 text-[#E4002B] absolute right-4 top-10 transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <!-- Autocomplete Dropdown 2 -->
+                <ul id="searchResults2" class="hidden absolute top-[88px] left-0 right-0 bg-white border-2 border-[#E4002B] rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50 divide-y divide-gray-100"></ul>
+            </section>
+        </div>
+
+        <!-- Cards Display Area -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 px-6 pb-10 flex-1 z-10 bg-white md:rounded-b-[2.5rem]">
+            
+            <!-- Result Card 1 -->
+            <div id="resultCard1" class="hidden h-full">
+                <div id="cardInner1" class="h-full flex flex-col justify-between bg-white p-6 rounded-3xl border-2 border-gray-100 shadow-lg relative overflow-hidden transition-all duration-500">
+                    <div id="winnerBadge1" class="hidden absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-4 py-1 rounded-bl-xl z-10 shadow-md">
+                        🏆 Lighter Choice
+                    </div>
+                    <div>
+                        <div class="w-12 h-1 bg-gray-200 rounded-full mb-4"></div>
+                        <h2 id="itemName1" class="text-xl sm:text-2xl font-bold text-gray-900 leading-tight mb-4 pr-6">Item Name</h2>
+                    </div>
+                    <div class="mt-4 bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
+                        <p class="text-xs text-gray-500 font-bold uppercase tracking-widest mb-1">Calories</p>
+                        <div class="flex items-baseline justify-center gap-1">
+                            <span id="itemCalories1" class="text-5xl font-black text-[#E4002B] tracking-tighter">0</span>
+                            <span class="text-lg text-gray-400 font-bold">kcal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Card 2 -->
+            <div id="resultCard2" class="hidden h-full">
+                <div id="cardInner2" class="h-full flex flex-col justify-between bg-white p-6 rounded-3xl border-2 border-gray-100 shadow-lg relative overflow-hidden transition-all duration-500">
+                    <div id="winnerBadge2" class="hidden absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-4 py-1 rounded-bl-xl z-10 shadow-md">
+                        🏆 Lighter Choice
+                    </div>
+                    <div>
+                        <div class="w-12 h-1 bg-gray-200 rounded-full mb-4"></div>
+                        <h2 id="itemName2" class="text-xl sm:text-2xl font-bold text-gray-900 leading-tight mb-4 pr-6">Item Name</h2>
+                    </div>
+                    <div class="mt-4 bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
+                        <p class="text-xs text-gray-500 font-bold uppercase tracking-widest mb-1">Calories</p>
+                        <div class="flex items-baseline justify-center gap-1">
+                            <span id="itemCalories2" class="text-5xl font-black text-[#E4002B] tracking-tighter">0</span>
+                            <span class="text-lg text-gray-400 font-bold">kcal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State (Shows when no items are selected) -->
+            <div id="emptyState" class="col-span-1 md:col-span-2 flex flex-col items-center justify-center p-8 text-center text-gray-400 opacity-70">
+                <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+                </svg>
+                <p class="text-lg font-medium">Search for items above<br>to compare their calories side-by-side.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        /* * ==========================================
+         * KFC MENU DATA
+         * ========================================== */
+        const menuData = [
+            { name: "$7 Box Feast", calories: "860–1350" },
+            { name: "$9 Box Feast", calories: "1220–1770" },
+            { name: "$11 Box Feast", calories: "1310–1740" },
+            { name: "Classic KFC Snackers", calories: "370" },
+            { name: "Spicy KFC Snackers", calories: "360" },
+            { name: "KFC Snackers Combo", calories: "770–1310" },
+            { name: "KFC Snacker™ with Coleslaw", calories: "420" },
+            { name: "Spicy KFC Snacker™ with Coleslaw", calories: "410" },
+            { name: "Famous Bowl", calories: "590" },
+            { name: "KFC Snacker", calories: "360-420" },
+            { name: "Hot Wings Bucket", calories: "450" },
+            { name: "$20 Chick N’ Nug Meal", calories: "2120-2300" },
+            { name: "2 Pc Chicken for $2.95", calories: "230–500" },
+            { name: "$1 Large Side", calories: "130–840" },
+            { name: "Taste of KFC 4 Pc Deal", calories: "1130–1820" },
+            { name: "6 Pc Tenders with 4 Biscuits", calories: "1740" },
+            { name: "Meal for Two", calories: "2120–3510" },
+            { name: "6 Pc Tenders Family Meal", calories: "2990–4620" },
+            { name: "50 Pc Nuggets", calories: "1710–2890" },
+            { name: "2 Tenders for $2.95", calories: "340" },
+            { name: "25% off 12 Pc Meal", calories: "2120–3510" },
+            { name: "Taste of KFC 2 Pc Deal", calories: "540–810" },
+            { name: "2 Pc Drumstick & Thigh", calories: "230–500" },
+            { name: "5 Pc Chicken Combo", calories: "1610–3510" },
+            { name: "2 Sandwich + 10 Nuggets Combo", calories: "1710–2890" },
+            { name: "6 Pc Chicken Family Meal", calories: "1710–2890" },
+            { name: "Honey BBQ 2 pc. Chicken Combo", calories: "950–1690" },
+            { name: "Honey BBQ 3 pc. Chicken Combo", calories: "1380–2320" },
+            { name: "Honey BBQ 3 pc. Tenders Combo", calories: "970–1680" },
+            { name: "Honey BBQ 4 pc. Tenders Combo", calories: "1180–1890" },
+            { name: "Honey BBQ Sandwich Combo", calories: "800–1340" },
+            { name: "Wings & Wedges Combo", calories: "910–1400" },
+            { name: "3 pc. Mike’s Hot Honey Chicken Combo", calories: "1100–2180" },
+            { name: "4 pc. Mike’s Hot Honey Tenders Combo", calories: "1060–1600" },
+            { name: "Mike’s Chicken Sandwich Combo", calories: "860–1150" },
+            { name: "2 Sandwich + 4 pc. Tenders Combo", calories: "2120–3510" },
+            { name: "2 Sandwich + Nuggets Combo", calories: "1710–2890" },
+            { name: "5 pc. Chicken Combo", calories: "1600–3510" },
+            { name: "2 Pc Chicken Combo", calories: "480–1490" },
+            { name: "3 Pc Chicken Combo", calories: "480–1490" },
+            { name: "3 pc. Chicken Big Box Meal", calories: "700–2340" },
+            { name: "4 Pc Chicken Combo", calories: "480–1490" },
+            { name: "3 Pc Tenders Combos", calories: "820–1440" },
+            { name: "4 Pc Tenders Combos", calories: "820–1440" },
+            { name: "5 Pc Tenders Combos", calories: "820–1440" },
+            { name: "5 pc. Tenders Big Box Meal", calories: "1270–2230" },
+            { name: "Sandwich + Nuggets Big Box Meal", calories: "910–1530" },
+            { name: "Spicy Sandwich + Nuggets Big Box Meal", calories: "940–1560" },
+            { name: "Famous Bowl Combo", calories: "590–880" },
+            { name: "Pot Pie Combo", calories: "720–1010" },
+            { name: "Classic Chicken Sandwich Combo", calories: "660–1240" },
+            { name: "Spicy Chicken Sandwich Combo", calories: "720–1260" },
+            { name: "Wings and Wedges", calories: "2960–3500" },
+            { name: "Fan Favorites Box", calories: "2450–3480" },
+            { name: "Double Mash Meal", calories: "2850–4130" },
+            { name: "Mike’s Hot Honey Box", calories: "2770–3380" },
+            { name: "Chicken & Tenders Feast", calories: "3300–4950" },
+            { name: "Taste of KFC 4 pc. Deal", calories: "1130–1820" },
+            { name: "Taste of KFC 6 pc. Deal", calories: "4110–4470" },
+            { name: "Tenders + Nuggets Meal", calories: "2990–4620" },
+            { name: "Chicken + Nuggets Meal", calories: "2510–4760" },
+            { name: "8 Pc Chicken Meal", calories: "2120–3510" },
+            { name: "12 Pc Chicken Meal", calories: "3450–7200" },
+            { name: "16 Pc Chicken Meal", calories: "4600–9600" },
+            { name: "8 Pc Tenders Meal", calories: "2840–4300" },
+            { name: "12 Pc Tenders Meal", calories: "4260–6450" },
+            { name: "16 Pc Tenders Meal", calories: "5680–8600" },
+            { name: "8 Pc Chicken Only", calories: "920–2400" },
+            { name: "12 Pc Chicken Only", calories: "1380–3600" },
+            { name: "16 Pc Chicken Only", calories: "2040–4800" },
+            { name: "8 Pc Tenders Only", calories: "1560–1900" },
+            { name: "12 Pc Tenders Only", calories: "2340–2850" },
+            { name: "16 Pc Tenders Only", calories: "6240–6960" },
+            { name: "Nugget Kids Meal", calories: "260–910" },
+            { name: "Tenders Kids Meal", calories: "480–760" },
+            { name: "2 pc. Chicken Combo", calories: "950–1690" },
+            { name: "3 pc. Chicken Combo", calories: "1380–2320" },
+            { name: "Hot & Spicy Wings", calories: "590–790" },
+            { name: "Mike’s Hot Chick. Combo", calories: "1100–2180" },
+            { name: "5 pc. Chicken Combo", calories: "1600–3510" },
+            { name: "Taste of KFC Deal", calories: "540–810" },
+            { name: "Chicken Combo", calories: "480–1490" },
+            { name: "3 pc. Chicken Big Box Meal", calories: "700–2340" },
+            { name: "Chicken Meal", calories: "2120–3510" },
+            { name: "Chicken Only", calories: "920–2400" },
+            { name: "Chicken Breast", calories: "210–530" },
+            { name: "Chicken Drum", calories: "80–170" },
+            { name: "Chicken Thigh", calories: "150–330" },
+            { name: "Chicken Wing", calories: "70–170" },
+            { name: "50 Pc Nuggets", calories: "2120–2970" },
+            { name: "8 Pc. Nuggets Combo", calories: "860–1320" },
+            { name: "12 Pc. Nuggets Combo", calories: "990–1450" },
+            { name: "5 Pc. Nuggets", calories: "170–300" },
+            { name: "8 Pc. Nuggets", calories: "270–530" },
+            { name: "10 Pc. Nuggets", calories: "330–590" },
+            { name: "12 Pc. Nuggets", calories: "400–660" },
+            { name: "36 Pc. Nuggets", calories: "1200–1980" },
+            { name: "Nugget Kids Meal", calories: "260–910" },
+            { name: "Honey BBQ 3 pc. Tenders Combo", calories: "970–1680" },
+            { name: "Honey BBQ 4 pc. Tenders Combo", calories: "1180–1890" },
+            { name: "4 pc. Mike’s Hot Honey Tenders Combo", calories: "1060–1600" },
+            { name: "3 Pc. Tenders Combo", calories: "820–1440" },
+            { name: "4 Pc. Tenders Combo", calories: "1030–1740" },
+            { name: "5 Pc. Tenders Combo", calories: "1200–1910" },
+            { name: "5 pc. Tenders Big Box Meal", calories: "1270–2230" },
+            { name: "8 Pc. Tenders Meal", calories: "2840–4300" },
+            { name: "12 Pc. Tenders Meal", calories: "4260–6450" },
+            { name: "16 Pc. Tenders Meal", calories: "5680–8600" },
+            { name: "8 Pc. Tenders Only", calories: "1560–1900" },
+            { name: "12 Pc. Tenders Only", calories: "2430–2850" },
+            { name: "16 Pc. Tenders Only", calories: "6240–6960" },
+            { name: "2 Pc. Tenders Kids Meal", calories: "480–760" },
+            { name: "Chicken Tender Only", calories: "170" },
+            { name: "Honey BBQ Sandwich Combo", calories: "800–1340" },
+            { name: "Honey BBQ Chicken Sandwich", calories: "650" },
+            { name: "Mike’s Honey Chicken Sandwich Combo", calories: "860–1150" },
+            { name: "Meal for Two: 2 Sandwich + 4 pc. Tenders Combo", calories: "2120–3510" },
+            { name: "2 Sandwich + Nuggets Combo", calories: "1710–2890" },
+            { name: "Mike’s Hot Honey Chicken Sandwich", calories: "540" },
+            { name: "Classic Chicken Sandwich Combo", calories: "660–1240" },
+            { name: "Spicy Chicken Sandwich Combo", calories: "660–1240" },
+            { name: "Classic Sandwich + Nuggets Big Box Meal", calories: "910–1530" },
+            { name: "Spicy Sandwich + Nuggets Big Box Meal", calories: "940–1560" },
+            { name: "Chicken Little Combo", calories: "770–1310" },
+            { name: "Chicken Sandwich", calories: "590–670" },
+            { name: "Spicy Chicken Sandwich", calories: "650" },
+            { name: "Chicken Little", calories: "350" },
+            { name: "Pot Pie", calories: "720" },
+            { name: "Pot Pie Combo", calories: "720–1010" },
+            { name: "Famous Bowl", calories: "590" },
+            { name: "Famous Bowl Combo", calories: "590–880" },
+            { name: "Honey BBQ Drum", calories: "230–270" },
+            { name: "Potato Wedges", calories: "320–760" },
+            { name: "2 Biscuits", calories: "400" },
+            { name: "4 Pie Poppers", calories: "340–850" },
+            { name: "5 pc. Mashed Potato Poppers", calories: "200" },
+            { name: "Secret Fries", calories: "320–840" },
+            { name: "Mashed Pota. & Gravy", calories: "130–590" },
+            { name: "Mac & Cheese", calories: "140–540" },
+            { name: "Biscuit", calories: "180" },
+            { name: "Coleslaw", calories: "170–640" },
+            { name: "Gravy", calories: "80–130" },
+            { name: "Sweet Corn", calories: "70–280" },
+            { name: "Mashed Potatoes", calories: "110–460" },
+            { name: "Hot Chicken Thigh Bucket", calories: "150–330" },
+            { name: "Chocolate Chip Cake", calories: "310" },
+            { name: "Comeback Sauce", calories: "120" },
+            { name: "Sweet & Sour Sauce", calories: "45" },
+            { name: "KFC Sauce", calories: "90" },
+            { name: "Classic Ranch", calories: "30" },
+            { name: "Buffalo Ranch", calories: "120" },
+            { name: "Honey BBQ", calories: "45" },
+            { name: "Honey Mustard", calories: "110" },
+            { name: "Honey Sauce", calories: "30" },
+            { name: "Hot Sauce", calories: "0" },
+            { name: "Ketchup", calories: "30" },
+            { name: "Mountain Dew® Soda", calories: "230–270" },
+            { name: "Pepsi Vanilla Cream", calories: "310–400" },
+            { name: "Lemonade Vanilla", calories: "220–280" },
+            { name: "Pepsi", calories: "250–810" },
+            { name: "Pepsi Zero Sugar", calories: "0" },
+            { name: "Starry", calories: "240–780" },
+            { name: "Mountain Dew", calories: "280–900" },
+            { name: "Mountain Dew Lightning", calories: "160–500" },
+            { name: "Sweet Tea", calories: "280–910" },
+            { name: "Colonel’s Lemonade", calories: "250–810" },
+            { name: "Aquafina", calories: "0" }
+        ];
+
+        /* * ==========================================
+         * APPLICATION LOGIC
+         * ========================================== */
+        
+        // App State
+        const state = {
+            1: null,
+            2: null
+        };
+
+        const emptyState = document.getElementById('emptyState');
+
+        // Animation: Count up numbers smoothly inside a string
+        function countUp(element, text, duration) {
+            // Split string into numbers and non-numbers (e.g. "860", "–", "1350")
+            const parts = text.split(/(\d+)/);
+            const startTimestamp = performance.now();
+
+            function update(timestamp) {
+                let progress = (timestamp - startTimestamp) / duration;
+                if (progress > 1) progress = 1;
+                
+                // Cubic ease out for smoother deceleration
+                const easeOut = 1 - Math.pow(1 - progress, 3); 
+
+                const currentText = parts.map(part => {
+                    if (/^\d+$/.test(part)) {
+                        return Math.floor(parseInt(part) * easeOut);
+                    }
+                    return part;
+                }).join('');
+
+                element.textContent = currentText;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    element.textContent = text; // Ensure it ends on exact final value
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Logic to extract highest calorie for comparison
+        function getHighestCalorie(calorieString) {
+            const matches = calorieString.match(/\d+/g);
+            if (!matches) return 0;
+            return Math.max(...matches.map(Number));
+        }
+
+        // Search & Autocomplete Setup
+        function setupSearch(slotNum) {
+            const input = document.getElementById(`searchInput${slotNum}`);
+            const results = document.getElementById(`searchResults${slotNum}`);
+            
+            function renderResults(query) {
+                results.innerHTML = '';
+                if (!query.trim()) {
+                    results.classList.add('hidden');
+                    return;
+                }
+
+                const filtered = menuData.filter(item => item.name.toLowerCase().includes(query.toLowerCase()));
+
+                if (filtered.length === 0) {
+                    results.innerHTML = '<li class="px-5 py-4 text-gray-500 text-center text-sm">No items found.</li>';
+                } else {
+                    filtered.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'px-5 py-3 hover:bg-red-50 cursor-pointer text-gray-800 transition-colors flex justify-between items-center group';
+                        li.innerHTML = `
+                            <span class="font-medium group-hover:text-[#E4002B] text-sm md:text-base">${item.name}</span>
+                            <span class="text-xs text-[#E4002B] opacity-0 group-hover:opacity-100 font-bold bg-red-100 px-2 py-1 rounded-md transition-opacity">Select</span>
+                        `;
+                        li.addEventListener('click', () => selectItem(slotNum, item));
+                        results.appendChild(li);
+                    });
+                }
+                results.classList.remove('hidden');
+            }
+
+            input.addEventListener('input', (e) => {
+                renderResults(e.target.value);
+                if(e.target.value === '') {
+                    hideCard(slotNum);
+                }
+            });
+
+            input.addEventListener('focus', (e) => {
+                if (!e.target.value) renderResults(' '); // Show all items briefly
+                else renderResults(e.target.value);
+            });
+
+            // Close dropdown if clicking outside
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !results.contains(e.target)) {
+                    results.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectItem(slotNum, item) {
+            const input = document.getElementById(`searchInput${slotNum}`);
+            const results = document.getElementById(`searchResults${slotNum}`);
+            const card = document.getElementById(`resultCard${slotNum}`);
+            const nameEl = document.getElementById(`itemName${slotNum}`);
+            const calEl = document.getElementById(`itemCalories${slotNum}`);
+
+            // Update State & UI
+            state[slotNum] = item;
+            input.value = item.name;
+            results.classList.add('hidden');
+            emptyState.classList.add('hidden');
+
+            // Populate Card Data
+            nameEl.textContent = item.name;
+            
+            // Show Card with animation
+            card.classList.remove('hidden');
+            card.classList.remove('pop-in');
+            void card.offsetWidth; // trigger reflow to restart animation
+            card.classList.add('pop-in');
+
+            // Animate Calories Counter
+            calEl.textContent = '0';
+            countUp(calEl, item.calories, 1200);
+
+            // Run comparison if both are selected
+            compareItems();
+        }
+
+        function hideCard(slotNum) {
+            state[slotNum] = null;
+            document.getElementById(`resultCard${slotNum}`).classList.add('hidden');
+            document.getElementById(`cardInner${slotNum}`).classList.remove('winner-glow');
+            document.getElementById(`winnerBadge${slotNum}`).classList.add('hidden');
+            
+            if (!state[1] && !state[2]) {
+                emptyState.classList.remove('hidden');
+            }
+            compareItems();
+        }
+
+        function compareItems() {
+            const inner1 = document.getElementById('cardInner1');
+            const inner2 = document.getElementById('cardInner2');
+            const badge1 = document.getElementById('winnerBadge1');
+            const badge2 = document.getElementById('winnerBadge2');
+
+            // Reset visual states
+            inner1.classList.remove('winner-glow');
+            inner2.classList.remove('winner-glow');
+            badge1.classList.add('hidden');
+            badge2.classList.add('hidden');
+
+            // Only compare if both slots have items
+            if (state[1] && state[2]) {
+                const cal1 = getHighestCalorie(state[1].calories);
+                const cal2 = getHighestCalorie(state[2].calories);
+
+                if (cal1 < cal2) {
+                    inner1.classList.add('winner-glow');
+                    badge1.classList.remove('hidden');
+                } else if (cal2 < cal1) {
+                    inner2.classList.add('winner-glow');
+                    badge2.classList.remove('hidden');
+                }
+                // If they are equal, neither gets a glow
+            }
+        }
+
+        // Initialize Slots
+        setupSearch(1);
+        setupSearch(2);
+
+    </script>
+</body>
+</html>
